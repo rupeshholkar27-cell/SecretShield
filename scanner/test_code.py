@@ -11,3 +11,4 @@ random_value = "a8Kp9Xq2Lm7VzR4T"
 
 password = "your_password_here"
 api_key = "replace_me"
+# Testing Git pre-commit prevention
