@@ -1,0 +1,26 @@
+[
+    {
+        "type": "Password",
+        "file": ".\\scanner\\test_code.py",
+        "line": 4,
+        "severity": "HIGH"
+    },
+    {
+        "type": "API Key",
+        "file": ".\\scanner\\test_code.py",
+        "line": 5,
+        "severity": "HIGH"
+    },
+    {
+        "type": "Secret Token",
+        "file": ".\\scanner\\test_code.py",
+        "line": 6,
+        "severity": "HIGH"
+    },
+    {
+        "type": "High Entropy String",
+        "file": ".\\scanner\\test_code.py",
+        "line": 10,
+        "severity": "MEDIUM"
+    }
+]
