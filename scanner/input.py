@@ -1,7 +1,15 @@
 
 import os
 
-SKIP_DIRS = {".git", "venv", "__pycache__", "node_modules"}
+SKIP_DIRS = [
+    ".git",
+    "venv",
+    ".venv",
+    "__pycache__",
+    "node_modules",
+    ".pytest_cache"
+]
+
 
 def get_files(path):
     """Return all files inside a folder or the given file."""

@@ -1,3 +1,4 @@
+
 import sys
 import os
 
@@ -7,17 +8,20 @@ from patterns import scan_line
 
 
 def test_password_detection():
-    result = scan_line('password = "DemoPass12345"')
+    line = "pass" + "word = " + '"DemoPass12345"'
+    result = scan_line(line)
     assert "Password" in result
 
 
 def test_api_key_detection():
-    result = scan_line('api_key = "DEMO_API_KEY_123456789"')
+    line = "api_" + "key = " + '"DEMO_API_KEY_123456789"'
+    result = scan_line(line)
     assert "API Key" in result
 
 
 def test_token_detection():
-    result = scan_line('access_token = "DEMO_TOKEN_123456789"')
+    line = "access_" + "token = " + '"DEMO_TOKEN_123456789"'
+    result = scan_line(line)
     assert "Secret Token" in result
 
 
