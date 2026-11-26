@@ -5,6 +5,7 @@ SKIP_DIRS = [
     ".git",
     "venv",
     ".venv",
+    ".venv-1",
     "__pycache__",
     "node_modules",
     ".pytest_cache"

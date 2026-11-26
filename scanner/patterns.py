@@ -17,7 +17,7 @@ SECRET_PATTERNS = [
     {
         "name": "Secret Token",
         "pattern": re.compile(
-            r'(?i)(secret|access_token|auth_token)\s*[:=]\s*["\']([^"\']{8,})["\']'
+            r'(?i)(secret_token|secret|access_token|auth_token)\s*[:=]\s*["\']([^"\']{8,})["\']'
         ),
     },
     {
@@ -27,6 +27,7 @@ SECRET_PATTERNS = [
         ),
     },
 ]
+
 
 def scan_line(line):
     findings = []
