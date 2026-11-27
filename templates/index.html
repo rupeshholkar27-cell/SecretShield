@@ -131,6 +131,15 @@
             transform: translateY(-1px);
         }
 
+        .git-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .git-button:hover {
+            background: #3b82f6;
+        }
+
         .stats {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -152,10 +161,6 @@
 
         .stat-card h3 {
             font-size: 30px;
-        }
-
-        .green {
-            color: #34d399;
         }
 
         .red {
@@ -232,6 +237,21 @@
             color: #6ee7b7;
         }
 
+        .history-output {
+            background: #0d1627;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #cbd5e1;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
         footer {
             text-align: center;
             color: #64748b;
@@ -279,6 +299,10 @@
         </p>
     </section>
 
+    {% if error %}
+        <div class="alert error">{{ error }}</div>
+    {% endif %}
+
     <section class="panel">
         <h2>Code Security Scan</h2>
         <p class="muted">
@@ -286,15 +310,9 @@
             hard-coded secrets and security risks.
         </p>
 
-        {% if error %}
-            <div class="alert error" style="margin-top:20px;">
-                {{ error }}
-            </div>
-        {% endif %}
-
         <form action="/scan" method="POST" enctype="multipart/form-data">
             <div class="upload-area">
-                <div class="upload-icon">📁</div>
+                <div class="upload-icon">📄</div>
                 <h3>Upload your source code</h3>
                 <p class="muted">Select a file from your computer</p>
 
@@ -307,13 +325,25 @@
         </form>
     </section>
 
+    <section class="panel">
+        <h2>Git History Security Scan</h2>
+        <p class="muted">
+            Scan previous Git commits to identify potential secrets
+            that may have been added to your repository in the past.
+        </p>
+
+        <form action="/scan-git-history" method="POST">
+            <button type="submit" class="git-button">
+                🔍 Scan Git History
+            </button>
+        </form>
+    </section>
+
     {% if findings is defined %}
 
         <section class="panel">
-            <h2>Scan Results</h2>
-            <p class="muted">
-                Scanned file: {{ scanned_file }}
-            </p>
+            <h2>Code Scan Results</h2>
+            <p class="muted">Scanned file: {{ scanned_file }}</p>
 
             <div class="stats">
                 <div class="stat-card">
@@ -338,7 +368,7 @@
 
             {% if findings|length == 0 %}
                 <div class="alert success">
-                    ✔ No potential secrets detected. Your file passed the scan.
+                    ✔ No potential secrets detected.
                 </div>
             {% else %}
                 <div class="alert error">
@@ -380,6 +410,19 @@
                     </table>
                 </div>
             {% endif %}
+        </section>
+
+    {% endif %}
+
+    {% if git_history_output is defined %}
+
+        <section class="panel">
+            <h2>Git History Scan Results</h2>
+            <p class="muted">
+                Results from scanning added lines in your Git commit history.
+            </p>
+
+            <pre class="history-output">{{ git_history_output }}</pre>
         </section>
 
     {% endif %}

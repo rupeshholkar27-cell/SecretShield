@@ -12,6 +12,7 @@ app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SCANNER_PATH = os.path.join(BASE_DIR, "scanner", "cli.py")
+GIT_SCANNER_PATH = os.path.join(BASE_DIR, "scanner", "git_scanner.py")
 REPORT_PATH = os.path.join(BASE_DIR, "report.json")
 
 
@@ -69,6 +70,36 @@ def scan_code():
         return render_template(
             "index.html",
             error=f"Scan failed: {e}"
+        )
+
+
+@app.route("/scan-git-history", methods=["POST"])
+def scan_git_history_web():
+    try:
+        result = subprocess.run(
+            [sys.executable, GIT_SCANNER_PATH],
+            cwd=BASE_DIR,
+            capture_output=True,
+            text=True,
+            timeout=90
+        )
+
+        return render_template(
+            "index.html",
+            git_history_output=result.stdout,
+            error=result.stderr if result.returncode != 0 else None
+        )
+
+    except subprocess.TimeoutExpired:
+        return render_template(
+            "index.html",
+            error="Git history scan timed out."
+        )
+
+    except Exception as e:
+        return render_template(
+            "index.html",
+            error=f"Git history scan failed: {e}"
         )
 
 
