@@ -6,11 +6,19 @@ from patterns import scan_line
 from entropy import is_suspicious
 from filters import is_placeholder
 from report import generate_report, save_json
+from git_scanner import scan_git_history
 
 
 def main():
+
+    # Git history scanning option
+    if len(sys.argv) == 2 and sys.argv[1] == "--git-history":
+        scan_git_history()
+        sys.exit(0)
+
     if len(sys.argv) < 2:
         print("Usage: python cli.py <folder_path>")
+        print("       python cli.py --git-history")
         sys.exit(1)
 
     path = sys.argv[1]
