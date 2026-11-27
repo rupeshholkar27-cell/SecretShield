@@ -1,36 +1,40 @@
-# 🛡️ SecretShield
+# 🛡 SecretShield – Secure Code Secret Scanner
 
-### Secure Code Secret Scanner – Detection and Prevention of Hard-Coded Secrets
+**Detection and Prevention of Hard-Coded Secrets**
 
-SecretShield is a Python-based security project designed to detect hard-coded sensitive information in source code. It helps developers identify exposed passwords, API keys, secret tokens, and private key indicators.
+SecretShield is a Python-based security tool designed to detect potential hard-coded secrets in source code and Git commit history. It helps developers identify exposed passwords, API keys, secret tokens and suspicious high-entropy strings.
 
-The project provides both a Command-Line Interface (CLI) and a Flask-based Web Interface for scanning files and displaying security findings.
+The project combines pattern-based detection, Shannon entropy analysis, filtering techniques and Git integration to improve source-code security.
 
-## 🚀 Features
+## ✨ Features
 
-- Detects hard-coded passwords, API keys, and secret tokens.
-- Identifies suspicious high-entropy strings using Shannon Entropy.
-- Filters common placeholder values to reduce false positives.
-- Provides command-line scanning.
-- Provides a web interface for uploading and scanning files.
-- Generates JSON security reports.
-- Includes a Git pre-commit hook to prevent commits containing detected secrets.
-- Includes automated tests using Pytest.
+- **Regex-Based Detection:** Identifies potential passwords, API keys, secret tokens, bearer tokens, AWS access keys, GitHub tokens, JWTs, database credentials and private-key indicators.
+- **Shannon Entropy Analysis:** Detects suspicious random-looking strings that may represent hidden credentials.
+- **Placeholder Filtering:** Filters common placeholder values to reduce false-positive findings.
+- **Command-Line Scanner:** Scans source-code files and directories.
+- **Flask Web Interface:** Allows users to upload source-code files and view scan results.
+- **Git History Scanning:** Scans added lines in previous Git commits to identify potential historical secrets.
+- **Pre-Commit Protection:** Runs the scanner before a Git commit and can block commits when potential secrets are detected.
+- **JSON Reports:** Generates structured reports containing security findings.
+- **Automated Testing:** Uses Pytest to test detection functionality.
 
-## 🛠️ Technologies Used
+## 🛠 Technologies Used
 
-- Python
-- Flask
-- HTML and CSS
-- Regular Expressions
-- Shannon Entropy
-- Pytest
-- Git and GitHub
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Flask | Web application |
+| Regular Expressions | Secret pattern detection |
+| Shannon Entropy | Suspicious string detection |
+| Git | Version control and history scanning |
+| JSON | Security report generation |
+| Pytest | Automated testing |
 
 ## 📁 Project Structure
 
 ```text
 SecretShield/
+│
 ├── app.py
 ├── scanner/
 │   ├── cli.py
@@ -39,108 +43,157 @@ SecretShield/
 │   ├── entropy.py
 │   ├── filters.py
 │   ├── report.py
+│   ├── git_scanner.py
 │   └── test_code.py
+│
 ├── templates/
 │   └── index.html
+│
 ├── tests/
 │   └── test_patterns.py
-├── .gitignore
-└── README.md
+│
+├── README.md
+├── report.json
+└── .gitignore
 ```
 
-## ⚙️ Installation
+## ⚙️ Installation and Setup
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/rupeshholkar27-cell/SecretShield.git
 ```
 
-### 2. Open the Project Folder
+### 2. Navigate to the project folder
 
 ```bash
 cd SecretShield
 ```
 
-### 3. Create a Virtual Environment
+### 3. Create a virtual environment
 
-```bash
+Windows:
+
+```powershell
 python -m venv .venv
 ```
 
-### 4. Activate the Environment (Windows PowerShell)
+### 4. Activate the virtual environment
 
 ```powershell
-.venv\Scripts\Activate.ps1
+.venv\Scripts\activate
 ```
 
-### 5. Install Dependencies
+### 5. Install dependencies
 
-```bash
-pip install flask pytest
+```powershell
+pip install Flask pytest
 ```
 
-## ▶️ How to Run
+## 🚀 How to Run
 
-### Command-Line Scanner
+### 1. Run the Command-Line Scanner
 
-```bash
+To scan a directory:
+
+```powershell
 python scanner/cli.py .
 ```
 
-### Web Application
+### 2. Run Git History Scanning
 
-```bash
+```powershell
+python scanner/cli.py --git-history
+```
+
+This scans added lines in the repository's Git commit history.
+
+### 3. Run the Flask Web Application
+
+```powershell
 python app.py
 ```
 
-Open your browser:
+Open the following address in your browser:
 
 http://127.0.0.1:5000
 
-Upload a source code file to scan it and view the detected security findings.
+The web application provides two scanning options:
+
+- Code Security Scan – Upload a source-code file and identify potential secrets.
+- Git History Security Scan – Scan previous Git commits for potential secrets.
+
+## 📊 Security Scan Results
+
+The scanner displays information such as:
+
+- Secret type
+- File name or path
+- Line number (for source-code scans)
+- Commit ID (for Git history scans)
+- Severity level
+
+### Severity Levels
+
+| Severity | Meaning |
+|---|---|
+| HIGH | Potentially sensitive credential requiring urgent review |
+| MEDIUM | Suspicious string requiring further investigation |
+
+**Note:** Findings are potential security risks, not confirmation that a genuine credential has been exposed.
 
 ## 🧪 Run Automated Tests
 
-```bash
+Execute the following command:
+
+```powershell
 python -m pytest
 ```
 
-## 📊 Example Detection
+The current project test suite has four passing tests.
 
-SecretShield can detect the following types of sensitive information:
+## 🔐 Git Pre-Commit Protection
 
-| Secret Type | Example |
-|---|---|
-| | Password | `password = "YOUR_PASSWORD_HERE"` |
-| API Key | `api_key = "YOUR_API_KEY_HERE"` |
-| Secret Token | `secret_token = "YOUR_SECRET_TOKEN_HERE"` |
-| Private Key | Private key header indicator |
+SecretShield includes a Git pre-commit hook that runs the scanner before a commit is created.
 
-*Note: These are fake demonstration values, not real credentials.*
+If potential secrets are detected, the hook can block the commit, helping prevent accidental exposure of sensitive information.
 
-## 🔐 Security Benefits
+## 🎯 Project Objectives
 
-- Helps prevent accidental exposure of credentials.
-- Encourages secure coding practices.
-- Detects potential secrets before code is committed.
-- Generates reports for security review.
-- Supports early identification of security risks.
+1. Detect potential hard-coded secrets in source code.
+2. Identify suspicious strings using entropy analysis.
+3. Reduce false positives through placeholder filtering.
+4. Scan Git history for previously committed potential secrets.
+5. Help developers identify security risks before committing code.
+6. Provide understandable security reports through CLI and web interfaces.
 
-## 🔮 Future Scope
+## ⚠️ Limitations
 
-- Support for additional programming languages.
-- Integration with CI/CD pipelines.
-- Improved secret detection patterns.
-- Advanced security reporting.
-- GitHub Actions integration.
+- The scanner cannot guarantee detection of every possible secret.
+- Some findings may be false positives and require manual verification.
+- Entropy-based detection identifies suspicious strings but cannot confirm that they are credentials.
+- Removing a secret from a Git commit does not automatically remove it from the repository's history.
+- This is an educational project and should not be treated as a replacement for professional security auditing.
+
+## 🔮 Future Enhancements
+
+- Add more secret detection patterns.
+- Improve false-positive reduction.
+- Integrate with CI/CD pipelines.
+- Add downloadable reports to the web interface.
+- Improve scanning performance for large repositories.
 
 ## 👨‍💻 Author
 
 **Rupesh Holkar**
 
-GitHub: https://github.com/rupeshholkar27-cell
+GitHub: [rupeshholkar27-cell](https://github.com/rupeshholkar27-cell)
 
-## 📜 Disclaimer
+## 🔗 Project Repository
 
-SecretShield is an educational project developed to demonstrate secure coding practices. It is not a replacement for professional security auditing or dedicated enterprise secret-scanning tools.
+[SecretShield – GitHub](https://github.com/rupeshholkar27-cell/SecretShield)
+
+---
+
+**SecretShield – Secure Your Code. Detect Hidden Secrets.**
