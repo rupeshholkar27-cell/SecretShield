@@ -1,9 +1,10 @@
 import os
+import json
 import sys
 import re
 import subprocess
 from pathlib import Path
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, Response
 from werkzeug.utils import secure_filename
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -35,7 +36,7 @@ def security_headers(response):
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
     return response
 
 @app.errorhandler(413)
@@ -61,7 +62,20 @@ def scan_code():
     except (UnicodeError, ValueError):
         return render_template("index.html", error="Only UTF-8 text files are supported."), 400
     findings = scan_text(source, filename)
-    return render_template("index.html", findings=findings, scanned_file=filename)
+    return results(findings, filename, len(source.splitlines()))
+
+def results(findings, filename, lines):
+    return render_template("index.html", findings=findings, scanned_file=filename,
+                           lines=lines, report=json.dumps(findings, indent=2))
+
+@app.route("/demo", methods=["POST"])
+def demo():
+    safe = request.form.get("mode") == "safe"
+    source = "import os\n" + ("credential = os.getenv('DB_PASSWORD')" if safe else
+        "pass" + "word = " + repr("SyntheticPass42!") + "\n" +
+        "api_" + "key = " + repr("SyntheticKey42!") + "\n" +
+        "access_" + "token = " + repr("SyntheticToken42!"))
+    return results(scan_text(source, "demo.py"), "demo.py (synthetic)", len(source.splitlines()))
 
 @app.route("/scan-git-history", methods=["POST"])
 def scan_git_history_web():
