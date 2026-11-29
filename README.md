@@ -1,4 +1,4 @@
-# 🛡 SecretShield – Secure Code Secret Scanner
+# 🛡 SecretShield 2.0 – Secure Code Secret Scanner
 
 **Detection and Prevention of Hard-Coded Secrets**
 
@@ -88,7 +88,7 @@ python -m venv .venv
 ### 5. Install dependencies
 
 ```powershell
-pip install Flask pytest
+pip install -r requirements.txt
 ```
 
 ## 🚀 How to Run
@@ -151,7 +151,7 @@ Execute the following command:
 python -m pytest
 ```
 
-The current project test suite has four passing tests.
+The suite contains 16 cases covering detection, safe inputs, upload validation and HTTP security headers. Run the command above to verify the current results.
 
 ## 🔐 Git Pre-Commit Protection
 
@@ -175,6 +175,23 @@ If potential secrets are detected, the hook can block the commit, helping preven
 - Entropy-based detection identifies suspicious strings but cannot confirm that they are credentials.
 - Removing a secret from a Git commit does not automatically remove it from the repository's history.
 - This is an educational project and should not be treated as a replacement for professional security auditing.
+
+## Web security and demo
+
+Uploads are processed in memory, limited to 2 MB per request, validated as UTF-8 text and never executed. Findings omit credential values and include remediation advice. The application binds to localhost and uses no-store, CSP and anti-framing headers. This is a local educational application, not a public multi-user service.
+
+Demo: upload a text file containing a synthetic hard-coded credential, show the severity and remediation, then replace the assignment with an environment-variable lookup and scan again. Upload a binary file to demonstrate validation. Run the history scan and pytest.
+
+## Architecture
+
+```mermaid
+flowchart LR
+ A[Local user] --> B[Flask upload validation]
+ B --> C[Regex and entropy detection]
+ C --> D[Redacted findings and remediation]
+ E[Git history] --> F[History scanner]
+ F --> D
+```
 
 ## 🔮 Future Enhancements
 
