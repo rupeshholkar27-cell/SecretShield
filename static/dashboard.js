@@ -13,3 +13,25 @@ if(exportButton) exportButton.addEventListener('click',()=>{
  const url=URL.createObjectURL(blob); const a=document.createElement('a');
  a.href=url;a.download='secretshield-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
+
+const search = document.querySelector('#finding-search');
+const severity = document.querySelector('#severity-filter');
+if(search && severity){
+ const rows = [...document.querySelectorAll('#findings-table tbody tr')];
+ function filter(){
+  let visible=0;
+  for(const row of rows){
+   row.hidden=!(row.textContent.toLowerCase().includes(search.value.trim().toLowerCase()) && (!severity.value || row.dataset.severity===severity.value));
+   if(!row.hidden) visible++;
+  }
+  document.querySelector('#filter-count').textContent=visible+' of '+rows.length+' findings shown';
+ }
+ search.addEventListener('input',filter);
+ severity.addEventListener('change',filter);
+ filter();
+}
+for(const form of document.querySelectorAll('form')) form.addEventListener('submit',()=>{
+ document.querySelector('#scan-busy').hidden=false;
+});
+window.addEventListener('pageshow',()=>{document.querySelector('#scan-busy').hidden=true;});
+if(document.querySelector('#results')) document.querySelector('#results').scrollIntoView({block:'start'});
