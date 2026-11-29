@@ -32,3 +32,11 @@ def test_headers():
     response = app.test_client().get("/")
     assert response.headers["Cache-Control"] == "no-store"
     assert response.headers["X-Frame-Options"] == "DENY"
+
+@pytest.mark.parametrize("mode,expected", [("unsafe", b"Potential credentials detected"), ("safe", b"No potential secrets detected")])
+def test_demo(mode, expected):
+    response = app.test_client().post("/demo", data={"mode": mode})
+    assert response.status_code == 200
+    assert expected in response.data
+    assert b"Export JSON report" in response.data
+    assert b"SyntheticPass42!" not in response.data
