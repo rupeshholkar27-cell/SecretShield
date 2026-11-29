@@ -1,107 +1,78 @@
-
 import os
 import sys
-import json
+import re
 import subprocess
-import tempfile
-
+from pathlib import Path
 from flask import Flask, render_template, request
 from werkzeug.utils import secure_filename
 
+BASE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE_DIR / "scanner"))
+from patterns import scan_line
+from entropy import is_suspicious
+from filters import is_placeholder
+
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
+ALLOWED = {".py", ".js", ".ts", ".java", ".c", ".cpp", ".h", ".json", ".yaml", ".yml", ".txt", ".ini", ".cfg", ".env", ".sh", ".html", ".xml", ".toml", ".md", ".properties", ".sql"}
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-SCANNER_PATH = os.path.join(BASE_DIR, "scanner", "cli.py")
-GIT_SCANNER_PATH = os.path.join(BASE_DIR, "scanner", "git_scanner.py")
-REPORT_PATH = os.path.join(BASE_DIR, "report.json")
+def scan_text(source, filename):
+    findings = []
+    for number, line in enumerate(source.splitlines(), 1):
+        if is_placeholder(line):
+            continue
+        kinds = [(kind, "HIGH") for kind in scan_line(line)]
+        if any(is_suspicious(v) for v in re.findall(r"""["']([A-Za-z0-9]{16,})["']""", line)):
+            kinds.append(("High Entropy String", "MEDIUM"))
+        for kind, severity in kinds:
+            advice = ("Verify whether this string is sensitive." if severity == "MEDIUM"
+                      else "If genuine, revoke or rotate it; move credentials to environment variables or a secrets manager.")
+            findings.append(dict(type=kind, file=filename, line=number, severity=severity, advice=advice))
+    return findings
 
+@app.after_request
+def security_headers(response):
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+    return response
+
+@app.errorhandler(413)
+def too_large(error):
+    return render_template("index.html", error="Upload exceeds the 2 MB request limit."), 413
 
 @app.route("/")
 def home():
     return render_template("index.html")
 
-
 @app.route("/scan", methods=["POST"])
 def scan_code():
-    uploaded_file = request.files.get("code_file")
-
-    if not uploaded_file or not uploaded_file.filename:
-        return render_template("index.html", error="Please select a file.")
-
-    filename = secure_filename(uploaded_file.filename)
-
-    if not filename:
-        return render_template("index.html", error="Invalid filename.")
-
+    upload = request.files.get("code_file")
+    if not upload or not upload.filename:
+        return render_template("index.html", error="Please select a file."), 400
+    filename = secure_filename(upload.filename)
+    if not filename or (Path(filename).suffix.lower() not in ALLOWED and filename != "env"):
+        return render_template("index.html", error="Unsupported file type. Select a text or source-code file."), 400
     try:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            file_path = os.path.join(temp_dir, filename)
-            uploaded_file.save(file_path)
-
-            result = subprocess.run(
-                [sys.executable, SCANNER_PATH, temp_dir],
-                cwd=BASE_DIR,
-                capture_output=True,
-                text=True,
-                timeout=30
-            )
-
-            findings = []
-
-            if os.path.exists(REPORT_PATH):
-                with open(REPORT_PATH, "r", encoding="utf-8") as report:
-                    findings = json.load(report)
-
-            return render_template(
-                "index.html",
-                findings=findings,
-                scanned_file=filename,
-                scan_output=result.stdout,
-                error=result.stderr if result.returncode not in (0, 1) else None
-            )
-
-    except subprocess.TimeoutExpired:
-        return render_template(
-            "index.html",
-            error="Scan timed out. Please try a smaller file."
-        )
-
-    except Exception as e:
-        return render_template(
-            "index.html",
-            error=f"Scan failed: {e}"
-        )
-
+        source = upload.read().decode("utf-8-sig")
+        if "\x00" in source:
+            raise ValueError("Binary file")
+    except (UnicodeError, ValueError):
+        return render_template("index.html", error="Only UTF-8 text files are supported."), 400
+    findings = scan_text(source, filename)
+    return render_template("index.html", findings=findings, scanned_file=filename)
 
 @app.route("/scan-git-history", methods=["POST"])
 def scan_git_history_web():
     try:
-        result = subprocess.run(
-            [sys.executable, GIT_SCANNER_PATH],
-            cwd=BASE_DIR,
-            capture_output=True,
-            text=True,
-            timeout=90
-        )
-
-        return render_template(
-            "index.html",
-            git_history_output=result.stdout,
-            error=result.stderr if result.returncode != 0 else None
-        )
-
-    except subprocess.TimeoutExpired:
-        return render_template(
-            "index.html",
-            error="Git history scan timed out."
-        )
-
-    except Exception as e:
-        return render_template(
-            "index.html",
-            error=f"Git history scan failed: {e}"
-        )
-
+        result = subprocess.run([sys.executable, str(BASE_DIR / "scanner" / "git_scanner.py")],
+                                cwd=BASE_DIR, capture_output=True, text=True, timeout=90)
+        if result.returncode or result.stdout.startswith(("Error", "Git history scan timed out")):
+            raise RuntimeError("History scan failed")
+        return render_template("index.html", git_history_output=result.stdout)
+    except (OSError, subprocess.TimeoutExpired, RuntimeError):
+        return render_template("index.html", error="Git history scan failed or timed out."), 500
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    app.run(host="127.0.0.1", debug=False)
