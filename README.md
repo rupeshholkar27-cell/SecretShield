@@ -151,7 +151,7 @@ Execute the following command:
 python -m pytest
 ```
 
-The suite contains 16 cases covering detection, safe inputs, upload validation and HTTP security headers. Run the command above to verify the current results.
+The suite contains 18 cases covering detection, safe inputs, upload validation and HTTP security headers. Run the command above to verify the current results.
 
 ## 🔐 Git Pre-Commit Protection
 
@@ -180,6 +180,8 @@ If potential secrets are detected, the hook can block the commit, helping preven
 
 Uploads are processed in memory, limited to 2 MB per request, validated as UTF-8 text and never executed. Findings omit credential values and include remediation advice. The application binds to localhost and uses no-store, CSP and anti-framing headers. This is a local educational application, not a public multi-user service.
 
+The redesigned dashboard includes drag-and-drop uploads, severity distribution, local JSON export and a built-in Demo Lab. Select Scan insecure sample and then Scan secure sample to compare results without creating files.
+
 Demo: upload a text file containing a synthetic hard-coded credential, show the severity and remediation, then replace the assignment with an environment-variable lookup and scan again. Upload a binary file to demonstrate validation. Run the history scan and pytest.
 
 ## Architecture
@@ -198,7 +200,7 @@ flowchart LR
 - Add more secret detection patterns.
 - Improve false-positive reduction.
 - Integrate with CI/CD pipelines.
-- Add downloadable reports to the web interface.
+- Extend downloadable reports to Git history findings.
 - Improve scanning performance for large repositories.
 
 ## 👨‍💻 Author
