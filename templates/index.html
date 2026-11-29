@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SecretShield | Code Security Scanner</title>
+    <title>SecretShield 2.0 | Code Security Scanner</title>
 
     <style>
         * {
@@ -286,7 +286,7 @@
         <span class="logo-icon">🛡</span>
         SecretShield
     </div>
-    <div class="status">● Security Scanner</div>
+    <div class="status">● Local security scanner · v2.0</div>
 </header>
 
 <main>
@@ -314,7 +314,7 @@
             <div class="upload-area">
                 <div class="upload-icon">📄</div>
                 <h3>Upload your source code</h3>
-                <p class="muted">Select a file from your computer</p>
+                <p class="muted">Select a UTF-8 source file · 2 MB request limit</p>
 
                 <input type="file" name="code_file" required>
 
@@ -345,7 +345,7 @@
             <h2>Code Scan Results</h2>
             <p class="muted">Scanned file: {{ scanned_file }}</p>
 
-            <div class="stats">
+            <p class="muted">Scan completed · Credential values are never displayed.</p><div class="stats">
                 <div class="stat-card">
                     <p>Total Findings</p>
                     <h3 class="red">{{ findings|length }}</h3>
@@ -382,7 +382,7 @@
                                 <th>Secret Type</th>
                                 <th>File</th>
                                 <th>Line</th>
-                                <th>Severity</th>
+                                <th>Severity</th><th>Recommended action</th>
                             </tr>
                         </thead>
 
@@ -403,7 +403,7 @@
                                         {% endif %}">
                                         {{ finding.severity }}
                                     </span>
-                                </td>
+                                </td><td>{{ finding.advice }}</td>
                             </tr>
                             {% endfor %}
                         </tbody>
